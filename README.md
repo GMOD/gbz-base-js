@@ -186,8 +186,8 @@ The project started at the MemPanG 26 hackathon.
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer) -
   JBrowse 2 plugin that browses these graphs by locus, drawn as Bandage or as a
   tube map
-- [BandageJS](https://github.com/GMOD/BandageJS) - standalone page that
-  draws GFA and gbz-base graphs with Bandage's layout code
+- [BandageJS](https://github.com/GMOD/BandageJS) - standalone page that draws
+  GFA and gbz-base graphs with Bandage's layout code
 - [@jbrowse/bandage-core](https://github.com/GMOD/bandage-core) - Bandage layout
   and drawing engine
 - [@jbrowse/tubemap-core](https://github.com/GMOD/tubemap-core) -
