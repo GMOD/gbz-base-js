@@ -192,8 +192,8 @@ The project started at the MemPanG 26 hackathon.
   and drawing engine
 - [@jbrowse/tubemap-core](https://github.com/GMOD/tubemap-core) -
   sequenceTubeMap's layout, without the DOM
-- [sequenceTubeMap, MemPanG26 edition](https://github.com/cmdcolin/sequenceTubeMap) -
-  our fork of the tube map app
+- [haplotubemap](https://github.com/cmdcolin/haplotubemap) - our fork of the
+  tube map app
 
 Tutorials on [jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/)
 
