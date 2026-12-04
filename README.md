@@ -194,11 +194,7 @@ The project started at the MemPanG 26 hackathon.
   sequenceTubeMap's layout, without the DOM
 - [haplotubemap](https://github.com/cmdcolin/haplotubemap) - our fork of the
   tube map app
-
-Tutorials on [jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/)
-
-- [HPRC part 3: repeat lengths](https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc_repeats/)
-- [Hosting your own graph](https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/)
+- [Pangenome tutorials on jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/#pangenomes)
 
 ## License
 
