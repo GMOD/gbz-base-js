@@ -11,8 +11,8 @@
 import { RemoteFile } from 'generic-filehandle2'
 
 import { GBZBase } from '../../src/db.ts'
-import { Pager } from '../../src/sqlite/pager.ts'
 import { BTree } from '../../src/sqlite/btree.ts'
+import { Pager } from '../../src/sqlite/pager.ts'
 
 import type { PathName } from '../../src/pathName.ts'
 import type { SnarlOutput } from '../../src/subgraph.ts'

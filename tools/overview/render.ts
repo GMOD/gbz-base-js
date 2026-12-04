@@ -13,7 +13,6 @@ import { writeFileSync } from 'node:fs'
 
 import { LocalFile, RemoteFile } from 'generic-filehandle2'
 
-import { Canvas, text } from './png.ts'
 import {
   GBZBase,
   OVERVIEW_ABSENT,
@@ -21,6 +20,7 @@ import {
   OVERVIEW_REFERENCE,
   OVERVIEW_VARIANT,
 } from '../../src/db.ts'
+import { Canvas, text } from './png.ts'
 
 export const DETAIL = 300_000
 

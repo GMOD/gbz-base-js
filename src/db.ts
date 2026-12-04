@@ -435,7 +435,8 @@ export class GBZBase {
   private pathMapCache: Promise<Map<number, GbzPath>> | undefined
   private indexTags = new Map<string, string>()
   private overviewRowsCache:
-    Promise<{ sample: string; haplotype: number }[]> | undefined
+    | Promise<{ sample: string; haplotype: number }[]>
+    | undefined
 
   /** @internal */
   readonly sqlite: SqliteDatabase

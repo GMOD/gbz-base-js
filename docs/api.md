@@ -7,8 +7,8 @@ Every query takes one options object.
 ## `GBZBase.open({ source, ... })`
 
 ```ts
-import { RemoteFile } from 'generic-filehandle2'
 import { GBZBase } from '@gmod/gbz-base'
+import { RemoteFile } from 'generic-filehandle2'
 
 const db = await GBZBase.open({
   source: new RemoteFile(url),

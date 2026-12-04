@@ -506,7 +506,8 @@ export class Subgraph {
   private twinStarts = new Set<string>()
   private twinDeferred = false
   private unsettled:
-    { paths: PathInfo[]; refId: number | undefined } | undefined
+    | { paths: PathInfo[]; refId: number | undefined }
+    | undefined
   private refId: number | undefined
   private refPath: PathName | undefined
   private refHandle: number | undefined

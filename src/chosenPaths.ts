@@ -47,7 +47,11 @@ export const CHAIN_BOUND = 32768
 export const keepTuning = { mostChosenPaths: 32 }
 
 export type ChosenPieceSource =
-  'reference' | 'section' | 'stray' | 'chain' | 'twin'
+  | 'reference'
+  | 'section'
+  | 'stray'
+  | 'chain'
+  | 'twin'
 
 export interface ChosenPiece {
   pathHandle: number
@@ -62,7 +66,11 @@ export interface ChosenPiece {
 }
 
 export type KeepWalkEnd =
-  'merge' | 'landed' | 'bound' | 'endmarker' | 'past the far anchor'
+  | 'merge'
+  | 'landed'
+  | 'bound'
+  | 'endmarker'
+  | 'past the far anchor'
 
 export interface KeepStats {
   spacing: number | undefined
