@@ -4,22 +4,16 @@
 ![Build Status](https://img.shields.io/github/actions/workflow/status/GMOD/gbz-base-js/push.yml?branch=main)
 
 A TypeScript reader for [gbz-base](https://github.com/jltsiren/gbz-base)
-pangenome databases (`.gbz.db`).
+pangenome databases (`.gbz.db`), as a JavaScript library and a command-line
+program that runs the same queries. The reader fetches only the pages a query
+touches, so it can query a multi-gigabyte database on a web server through range
+requests.
 
 GMOD's graph viewers now read pangenome regions from
 [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix) walk files, and our work on
 serving pangenome graphs goes there.
 [Comparison with gbz-base](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/comparison.md)
 covers how the two differ.
-
-- The reader fetches only the pages a query touches, so it can query a
-  multi-gigabyte database on a web server through range requests.
-- Upstream's `gbz-base construct` builds the database from a `.gbz` file.
-- The npm package contains a JavaScript library and a command-line program that
-  runs the same queries.
-- The optional haplotype index, built by
-  [gbz-haplotype-index](https://github.com/GMOD/gbz-haplotype-index), gives the
-  sample and haplotype of each walk a query returns.
 
 ## Library
 
@@ -44,8 +38,7 @@ const [subgraph] = await db.getSubgraphs(window)
 const gfa = await subgraph?.toGFA()
 ```
 
-Coordinates are 0-based half-open offsets along the named path. The
-[library API](docs/api.md) lists the options and output formats.
+Upstream's `gbz-base construct` builds the database from a `.gbz` file.
 
 ## Command line
 
@@ -57,143 +50,50 @@ npx -p @gmod/gbz-base gbz-base-query https://example.org/graph.gbz.db \
   --sample GRCh38 --contig chr6 --interval 31500000..31501000 --alignments
 ```
 
-`npm install -g @gmod/gbz-base` puts `gbz-base-query` on your PATH. The
-[command-line reference](docs/cli.md) lists every flag with its library
-equivalent.
-
-## Output
-
-`getAlignments` returns one record per haplotype crossing the window. A
-`resolved` record, whose walk the haplotype index names, also has the name
-fields:
-
-```ts
-type HaplotypeAlignment = {
-  strand: '+' | '-'
-  refStart: number
-  refEnd: number
-  cigar: string
-  weight: number | undefined
-  path: number[] // GBWT handles: 2 * nodeId forward, 2 * nodeId + 1 reverse
-  start: { node: number; offset: number }
-} & (
-  | {
-      resolved: true
-      name: {
-        sample: string
-        contig: string
-        haplotype: number
-        fragment: number
-      }
-      label: string // e.g. HG02723#1#JAHEOU010000100.1[4392999-4393486]
-      pathHandle: number
-      hapStart: number
-      hapEnd: number
-    }
-  | { resolved: false }
-)
-```
-
-`getSubgraphs` returns `Subgraph` objects. `toSubgraphJson()` returns the same
-JSON as upstream's `gbz-base query --format json`:
-
-```ts
-{
-  nodes: { id: string; sequence: string }[]
-  edges: { from: string; from_is_reverse: boolean; to: string; to_is_reverse: boolean }[]
-  paths: {
-    name: string
-    weight?: number
-    cigar?: string
-    path: { id: string; is_reverse: boolean }[]
-  }[]
-}
-```
-
-`toGFA()` returns the same subgraph as a GFA string.
-
-On the command line:
-
-- `--alignments` prints the records above as JSON, without `start`, and with the
-  label string as `name`.
-- The default output is the subgraph JSON, and `--format gfa` prints GFA.
-
-The [API reference](docs/api.md#subgraph-output) and
-[alignment records](docs/alignments.md) document the remaining fields.
+`npm install -g @gmod/gbz-base` puts `gbz-base-query` on your PATH.
 
 ## Haplotype index
 
 Without a haplotype index, gbz-base queries return each walk as `unknown#N`.
+[gbz-haplotype-index](https://github.com/GMOD/gbz-haplotype-index)
+(`cargo install gbz-haplotype-index`) writes a file alongside the `.gbz.db` that
+names every haplotype's walk and holds an [overview](docs/api.md#overview) of
+every haplotype for views of megabases or a whole chromosome. Pass it to
+`GBZBase.open` as `haplotypeIndex`, or to `gbz-base-query` as
+`--haplotype-index`.
 
-[`gbz-haplotype-index`](https://github.com/GMOD/gbz-haplotype-index)
-(`cargo install gbz-haplotype-index`) writes a file alongside the `.gbz.db`.
-
-- The index names every haplotype's walk when a query keeps a few of them.
-- It also holds an [overview](docs/api.md#overview) of every haplotype in bins
-  along each reference path, for views of megabases or a whole chromosome.
-- The library reads the gbz-haplotype-index 0.3 format and refuses an older one
-  at open.
-
-```ts
-const db = await GBZBase.open({
-  source: new RemoteFile(graphUrl),
-  haplotypeIndex: new RemoteFile(indexUrl),
-})
-// all haplotypes
-const records = await db.getAlignments({ path, start, end })
-
-// only those whose name passes the callback
-const records = await db.getAlignments({
-  path,
-  start,
-  end,
-  keep: name => name.sample === 'HG00097',
-})
-```
-
-On the command line:
-
-```bash
-npx -p @gmod/gbz-base gbz-base-query "$graphUrl" --haplotype-index "$indexUrl" \
-  --sample GRCh38 --contig chr6 --interval 31500000..31501000 \
-  --alignments --keep HG00097
-```
-
-## Documentation
-
-Reference:
+## Docs
 
 - [Library API](docs/api.md): options, output formats and errors
-- [Command line](docs/cli.md): flags and output
-
-Topics, with examples for both the library and the command line:
-
-- [Alignment records](docs/alignments.md), including haplotype-to-haplotype PAF
-- [The haplotype index](https://github.com/GMOD/gbz-haplotype-index/blob/main/docs/haplotype-index.md)
-- [Snarls](docs/snarls.md)
-- [Contents and limitations](docs/contents-and-limitations.md)
-
-Design:
-
-- [How a query flows](docs/dataflow.md)
-- [Performance](docs/performance.md) and [optimizations](docs/optimizations.md)
-- [Internals](docs/internals.md)
+- [Command line](docs/cli.md): every flag with its library equivalent
+- [Alignment records](docs/alignments.md): the record fields, and
+  haplotype-to-haplotype PAF
+- [The haplotype index](https://github.com/GMOD/gbz-haplotype-index/blob/main/docs/haplotype-index.md):
+  the tables and how a query uses them
+- [Snarls](docs/snarls.md): `contained` and `overlapping` subgraph queries
+- [Contents and limitations](docs/contents-and-limitations.md): what a GBZ holds
+  and what the reader reads from it
+- [How a query flows](docs/dataflow.md): the steps of a query
+- [Performance](docs/performance.md): where a query spends its time
+- [Optimizations](docs/optimizations.md): design choices and the measurements
+  behind them
+- [Internals](docs/internals.md): reading SQLite and GBWT records directly
 
 ## See also
 
 The project started at the MemPanG 26 hackathon.
 
-- [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer) -
+- [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
   JBrowse 2 plugin that browses these graphs by locus, drawn as Bandage or as a
   tube map
-- [BandageJS](https://github.com/GMOD/BandageJS) - standalone page that draws
-  GFA and gbz-base graphs with Bandage's layout code
-- [@jbrowse/bandage-core](https://github.com/GMOD/bandage-core) - Bandage layout
+- [GMOD/BandageJS](https://github.com/GMOD/BandageJS): standalone page that
+  draws GFA and gbz-base graphs with Bandage's layout code
+- [@jbrowse/bandage-core](https://github.com/GMOD/bandage-core): Bandage layout
   and drawing engine
-- [@jbrowse/tubemap-core](https://github.com/GMOD/tubemap-core) -
+- [@jbrowse/tubemap-core](https://github.com/GMOD/tubemap-core):
   sequenceTubeMap's layout, without the DOM
-- [haplotubemap](https://github.com/cmdcolin/haplotubemap) - our fork of the
-  tube map app
+- [haplotubemap](https://github.com/cmdcolin/haplotubemap): our fork of the tube
+  map app
 - [Pangenome tutorials on jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/#pangenomes)
 
 ## License

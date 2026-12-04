@@ -27,6 +27,9 @@ size from the SQLite header, so opening a file costs one request.
 | `blockSize`      | bytes fetched per page block, 64 KiB by default                                                                                                                                |
 | `maxBlocks`      | blocks cached per database, 256 by default                                                                                                                                     |
 
+The library reads the gbz-haplotype-index 0.3 format and refuses an older one at
+open.
+
 ## Range queries
 
 ```ts

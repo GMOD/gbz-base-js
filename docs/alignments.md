@@ -26,6 +26,35 @@ A resolved record also has `name` (a `PathName`), `label` (such as
 `HG02723#1#JAHEOU010000100.1[4392999-4393486]`), `pathHandle`, and
 `hapStart`/`hapEnd` in the haplotype's coordinates.
 
+As a type:
+
+```ts
+type HaplotypeAlignment = {
+  strand: '+' | '-'
+  refStart: number
+  refEnd: number
+  cigar: string
+  weight: number | undefined
+  path: number[] // GBWT handles: 2 * nodeId forward, 2 * nodeId + 1 reverse
+  start: { node: number; offset: number }
+} & (
+  | {
+      resolved: true
+      name: {
+        sample: string
+        contig: string
+        haplotype: number
+        fragment: number
+      }
+      label: string // e.g. HG02723#1#JAHEOU010000100.1[4392999-4393486]
+      pathHandle: number
+      hapStart: number
+      hapEnd: number
+    }
+  | { resolved: false }
+)
+```
+
 ## Joined pieces
 
 A haplotype can leave the subgraph and come back, for example through an
